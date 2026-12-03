@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acme Desk · 多角色运营工作台（演示原型）</title>
+<style>
+:root{
+  --bg:#f4f5f7; --card:#ffffff; --line:#e4e7ec; --text:#1f2733; --muted:#6b7280;
+  --blue:#2563eb; --purple:#7c3aed; --teal:#0d9488; --green:#059669;
+  --amber:#d97706; --red:#dc2626; --radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg); color:var(--text); font-size:14px; line-height:1.6;
+}
+button{font-family:inherit;font-size:13px;cursor:pointer;border-radius:6px;border:1px solid var(--line);
+  background:#fff;padding:6px 12px;color:var(--text);transition:.15s}
+button:hover{background:#f9fafb;border-color:#d0d5dd}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button.primary:hover{background:#1d4ed8}
+button.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+button.ghost:hover{background:#f3f4f6;color:var(--text)}
+button.danger{color:var(--red);border-color:#fca5a5}
+button.danger:hover{background:#fef2f2}
+
+/* ---------- 布局 ---------- */
+.app{display:flex;min-height:100vh}
+.side{
+  width:216px;flex:0 0 216px;background:#fff;border-right:1px solid var(--line);
+  padding:16px 12px;display:flex;flex-direction:column;gap:18px
+}
+.brand{display:flex;align-items:center;gap:9px;padding:0 6px 14px;border-bottom:1px solid var(--line)}
+.brand .dot{width:26px;height:26px;border-radius:7px;background:var(--blue);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px}
+.brand b{font-size:14px;letter-spacing:.2px}
+.brand span{display:block;font-size:11px;color:var(--muted);font-weight:400}
+
+.roles{display:flex;flex-direction:column;gap:2px}
+.roles .lbl{font-size:11px;color:var(--muted);padding:0 6px 6px;letter-spacing:.5px}
+.role{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;
+  font-size:13px;color:#374151;cursor:pointer;transition:.15s}
+.role:hover{background:#f3f4f6}
+.role.on{background:#eff6ff;color:var(--blue);font-weight:600}
+.role .pip{width:7px;height:7px;border-radius:50%;background:#cbd5e1}
+.role.on .pip{background:var(--blue)}
+
+.nav{display:flex;flex-direction:column;gap:1px;flex:1}
+.nav .lbl{font-size:11px;color:var(--muted);padding:0 6px 6px;letter-spacing:.5px}
+.nav a{display:block;padding:7px 9px;border-radius:7px;color:#374151;text-decoration:none;font-size:13px}
+.nav a:hover{background:#f3f4f6;color:var(--text)}
+.nav a.on{background:#f3f4f6;color:var(--text);font-weight:600;box-shadow:inset 2px 0 0 var(--blue)}
+
+.sidefoot{font-size:11px;color:var(--muted);padding:10px 8px 0;border-top:1px solid var(--line);line-height:1.5}
+
+/* ---------- 主区 ---------- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+  height:56px;background:#fff;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:14px
+}
+.crumb{font-size:13px;color:var(--muted)}
+.crumb b{color:var(--text);font-weight:600}
+.who{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted)}
+.avatar{width:28px;height:28px;border-radius:50%;background:#e0e7ff;color:#3730a3;
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.content{padding:22px;flex:1;max-width:1240px;width:100%}
+
+h1.pt{font-size:19px;font-weight:650;margin-bottom:3px}
+p.pd{color:var(--muted);font-size:13px;margin-bottom:18px}
+
+/* ---------- 组件 ---------- */
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1080px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}}
+@media(max-width:860px){
+  .side{width:64px;flex:0 0 64px;padding:12px 8px}
+  .brand b,.brand span,.roles .lbl,.role span,.nav .lbl,.nav a,.sidefoot{display:none}
+  .role{justify-content:center}
+  .g2{grid-template-columns:1fr}
+  .content{padding:14px}
+}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.card h3{font-size:13px;font-weight:650;margin-bottom:12px;display:flex;align-items:center;
+  justify-content:space-between;gap:8px}
+.card h3 small{font-weight:400;color:var(--muted);font-size:11px}
+
+.kpi .num{font-size:26px;font-weight:680;letter-spacing:-.5px;line-height:1.2}
+.kpi .tag{font-size:11px;color:var(--muted);margin-top:2px}
+.kpi .delta{font-size:11px;margin-top:6px;display:inline-block;padding:1px 6px;border-radius:9px}
+.delta.up{background:#ecfdf5;color:var(--green)}
+.delta.dn{background:#fef2f2;color:var(--red)}
+.delta.flat{background:#f3f4f6;color:var(--muted)}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:11.5px;letter-spacing:.3px;
+  padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid #f1f3f6;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#fafbfc}
+td.act{text-align:right;white-space:nowrap}
+
+.pill{display:inline-block;padding:1px 8px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+.p-wait{background:#fef3c7;color:#92400e}
+.p-run{background:#dbeafe;color:#1e40af}
+.p-done{background:#d1fae5;color:#065f46}
+.p-stop{background:#fee2e2;color:#991b1b}
+.p-info{background:#f3f4f6;color:#4b5563}
+
+.ai{
+  border:1px solid #ddd6fe;background:linear-gradient(180deg,#faf8ff,#fff);
+  border-radius:9px;padding:13px 14px;margin-top:12px
+}
+.ai .hd{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:650;color:#5b21b6;margin-bottom:8px}
+.ai .hd .ic{width:18px;height:18px;border-radius:5px;background:#7c3aed;color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:10px}
+.ai .body{font-size:13px;color:#374151;margin-bottom:10px}
+.ai .body em{font-style:normal;background:#fff7ed;padding:0 3px;border-radius:3px}
+.ai .acts{display:flex;gap:8px;flex-wrap:wrap}
+.ai .note{font-size:11px;color:var(--muted);margin-top:9px;padding-top:8px;border-top:1px dashed #e9e5f7}
+
+.tl{list-style:none;position:relative;padding-left:19px}
+.tl:before{content:'';position:absolute;left:5px;top:6px;bottom:6px;width:1px;background:var(--line)}
+.tl li{position:relative;padding:0 0 15px 0;font-size:13px}
+.tl li:last-child{padding-bottom:0}
+.tl li:before{content:'';position:absolute;left:-17px;top:6px;width:7px;height:7px;border-radius:50%;
+  background:#fff;border:2px solid #cbd5e1}
+.tl li.ok:before{border-color:var(--green)}
+.tl li.now:before{border-color:var(--blue);background:var(--blue)}
+.tl .t{font-size:11px;color:var(--muted);display:block}
+
+.note-strip{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 13px;
+  font-size:12px;color:#92400e;margin-bottom:16px;line-height:1.6}
+
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:34px 10px}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);opacity:0;
+  background:#1f2733;color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;
+  pointer-events:none;transition:.22s;z-index:99;max-width:88vw}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* selftest */
+#selftest{display:none;margin-bottom:16px;font-size:12px}
+#selftest.on{display:block}
+#selftest .row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #eef0f3}
+#selftest .ok{color:var(--green)}
+#selftest .bad{color:var(--red);font-weight:600}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="dot">A</div>
+      <div><b>Acme Desk</b><span>多角色运营工作台</span></div>
+    </div>
+    <div class="roles">
+      <div class="lbl">当前角色</div>
+      <div class="role on" data-role="operator"><span class="pip"></span><span>运营专员</span></div>
+      <div class="role" data-role="supervisor"><span class="pip"></span><span>业务主管</span></div>
+      <div class="role" data-role="reviewer"><span class="pip"></span><span>质检专员</span></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidefoot">
+      演示原型 · 数据虚构<br>状态存于浏览器内存
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="crumb" id="crumb"></div>
+      <div class="who">
+        <span id="rolename">运营专员</span>
+        <div class="avatar" id="avatartxt">运营</div>
+      </div>
+    </div>
+    <div class="content">
+      <div id="selftest" class="card"></div>
+      <div id="view"></div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+
+/* ============================================================
+   1. 演示数据（全部虚构：人名、编号、数值均为编写）
+   ============================================================ */
+const DATA = {
+  tasks: [
+    { id:'T-1041', name:'新客首次回访',     type:'回访', owner:'operator',   status:'wait', due:'10-22', priority:'高' },
+    { id:'T-1042', name:'服务到期提醒',     type:'提醒', owner:'operator',   status:'run',  due:'10-22', priority:'中' },
+    { id:'T-1043', name:'异常订单核实',     type:'核实', owner:'operator',   status:'wait', due:'10-23', priority:'高' },
+    { id:'T-1044', name:'满意度问卷补发',   type:'回访', owner:'operator',   status:'done', due:'10-21', priority:'低' },
+    { id:'T-1045', name:'批量优惠审批',     type:'审批', owner:'supervisor', status:'wait', due:'10-22', priority:'高' },
+    { id:'T-1046', name:'月度指标复核',     type:'复核', owner:'supervisor', status:'run',  due:'10-24', priority:'中' },
+    { id:'T-1047', name:'异常批次冻结',     type:'审批', owner:'supervisor', status:'wait', due:'10-22', priority:'高' },
+    { id:'T-1048', name:'会话抽检 20 条',   type:'质检', owner:'reviewer',   status:'run',  due:'10-23', priority:'中' },
+    { id:'T-1049', name:'规则命中复查',     type:'质检', owner:'reviewer',   status:'wait', due:'10-24', priority:'中' },
+    { id:'T-1050', name:'质检报告归档',     type:'归档', owner:'reviewer',   status:'done', due:'10-21', priority:'低' }
+  ],
+  records: [
+    { id:'R-2201', name:'周予', tags:['重点','续约期'], stage:'跟进中', owner:'运营 A', last:'10-21' },
+    { id:'R-2202', name:'沈禾', tags:['新客'],          stage:'已触达', owner:'运营 A', last:'10-22' },
+    { id:'R-2203', name:'陆星',   tags:['风险'],          stage:'待核实', owner:'运营 B', last:'10-20' },
+    { id:'R-2204', name:'程野',   tags:[],                stage:'跟进中', owner:'运营 B', last:'10-19' },
+    { id:'R-2205', name:'苏晚',   tags:['重点'],          stage:'已成交', owner:'运营 A', last:'10-22' }
+  ],
+  logs: []
+};
+
+const ROLE = {
+  operator:   { name:'运营专员', short:'运营', color:'--blue',   nav:[
+    {k:'operator/home',    t:'我的待办'},
+    {k:'operator/records', t:'客户档案'},
+    {k:'operator/follow',  t:'跟进记录'}
+  ]},
+  supervisor: { name:'业务主管', short:'主管', color:'--purple', nav:[
+    {k:'supervisor/dashboard', t:'经营看板'},
+    {k:'supervisor/approval',  t:'审批中心'},
+    {k:'supervisor/alert',     t:'异常预警'}
+  ]},
+  reviewer:   { name:'质检专员', short:'质检', color:'--teal',   nav:[
+    {k:'reviewer/home',  t:'质检台'},
+    {k:'reviewer/audit', t:'抽检结果'}
+  ]}
+};
+
+const COMMON = [{k:'flow', t:'流程总览'}];
+
+const STATE = {
+  role: 'operator',
+  route: 'operator/home',
+  kpi: { pending: 5, done: 2, pass: 96 },
+  decided: {},   // 任务 id -> 'approved' | 'rejected'
+  steps: 0
+};
+
+/* ============================================================
+   2. 工具
+   ============================================================ */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('on'), 1900);
+}
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function log(action, target){
+  DATA.logs.unshift({ time: new Date().toLocaleTimeString('zh-CN', {hour12:false}), action, target });
+  if (DATA.logs.length > 50) DATA.logs.pop();
+}
+
+const STATUS_TXT = { wait:'待处理', run:'进行中', done:'已完成', stop:'已驳回' };
+const STATUS_CLS = { wait:'p-wait', run:'p-run', done:'p-done', stop:'p-stop' };
+
+function pill(st){
+  return `<span class="pill ${STATUS_CLS[st] || 'p-info'}">${STATUS_TXT[st] || st}</span>`;
+}
+
+/* 生成量规条（纯 CSS 宽度，无图表库） */
+function meter(pct, color){
+  return `<div style="height:6px;background:#eef0f3;border-radius:4px;overflow:hidden">
+    <div style="width:${Math.max(0,Math.min(100,pct))}%;height:100%;background:${color||'var(--blue)'}"></div>
+  </div>`;
+}
+
+/* ============================================================
+   3. 页面
+   ============================================================ */
+const PAGES = {};
+
+/* ---- 运营：我的待办 ---- */
+PAGES['operator/home'] = () => {
+  const mine = DATA.tasks.filter(t => t.owner === 'operator');
+  const wait = mine.filter(t => t.status === 'wait').length;
+  return `
+  <h1 class="pt">我的待办</h1>
+  <p class="pd">今天需要处理的事项。AI 建议仅供参考，采纳与否由你决定。</p>
+
+  <div class="grid g4" style="margin-bottom:16px">
+    <div class="card kpi"><div class="num">${wait}</div><div class="tag">待处理</div>
+      <span class="delta dn">+2 较昨日</span></div>
+    <div class="card kpi"><div class="num">${mine.filter(t=>t.status==='run').length}</div><div class="tag">进行中</div>
+      <span class="delta flat">持平</span></div>
+    <div class="card kpi"><div class="num">${mine.filter(t=>t.status==='done').length}</div><div class="tag">今日完成</div>
+      <span class="delta up">+1 较昨日</span></div>
+    <div class="card kpi"><div class="num">92<small style="font-size:14px">%</small></div><div class="tag">按时完成率</div>
+      <span class="delta up">+3%</span></div>
+  </div>
+
+  <div class="card">
+    <h3>待办清单 <small>共 ${mine.length} 项</small></h3>
+    <table>
+      <thead><tr><th>编号</th><th>事项</th><th>类型</th><th>优先级</th><th>截止</th><th>状态</th><th class="act">操作</th></tr></thead>
+      <tbody>${mine.map(t => `
+        <tr>
+          <td class="mono">${t.id}</td>
+          <td>${esc(t.name)}</td>
+          <td>${t.type}</td>
+          <td>${t.priority === '高' ? '<b style="color:var(--red)">高</b>' : t.priority}</td>
+          <td class="mono">${t.due}</td>
+          <td>${pill(t.status)}</td>
+          <td class="act">
+            ${t.status === 'done'
+              ? '<button class="ghost" data-action="noop">已完成</button>'
+              : `<button data-action="start-task" data-id="${t.id}">开始处理</button>`}
+          </td>
+        </tr>`).join('')}</tbody>
+    </table>
+  </div>
+
+  <div class="ai">
+    <div class="hd"><span class="ic">AI</span>建议：优先处理「异常订单核实」</div>
+    <div class="body">
+      该事项已挂起 <em>2 天</em>，超过 SLA 阈值 <em>1.5 天</em>，且关联客户打了「风险」标签。
+      建议先联系并记录结论，再处理其余待办。
+    </div>
+    <div class="acts">
+      <button class="primary" data-action="ai-accept" data-id="T-1043">采纳建议</button>
+      <button data-action="ai-modify" data-id="T-1043">调整后采纳</button>
+      <button class="ghost" data-action="ai-reject" data-id="T-1043">不采纳</button>
+    </div>
+    <div class="note">
+      ⚠️ 本建议由页面内置规则模拟生成，未接入真实模型。真实系统中此卡应由模型输出并附依据链接；无论哪种，都必须保留人工确认动作。
+    </div>
+  </div>`;
+};
+
+/* ---- 运营：客户档案 ---- */
+PAGES['operator/records'] = () => `
+  <h1 class="pt">客户档案</h1>
+  <p class="pd">演示数据，姓名与编号均为虚构。</p>
+  <div class="card">
+    <h3>档案列表 <small>${DATA.records.length} 条</small></h3>
+    <table>
+      <thead><tr><th>编号</th><th>姓名</th><th>标签</th><th>阶段</th><th>负责人</th><th>最近联系</th><th class="act">操作</th></tr></thead>
+      <tbody>${DATA.records.map(r => `
+        <tr>
+          <td class="mono">${r.id}</td>
+          <td>${esc(r.name)}</td>
+          <td>${r.tags.length ? r.tags.map(t => `<span class="pill p-info">${t}</span>`).join(' ') : '—'}</td>
+          <td>${r.stage}</td>
+          <td>${r.owner}</td>
+          <td class="mono">${r.last}</td>
+          <td class="act"><button data-action="view-record" data-id="${r.id}">查看</button></td>
+        </tr>`).join('')}</tbody>
+    </table>
+  </div>`;
+
+/* ---- 运营：跟进记录 ---- */
+PAGES['operator/follow'] = () => {
+  const list = DATA.logs.length
+    ? DATA.logs.map(l => `<li><span class="t">${l.time}</span>${esc(l.action)} · <span style="color:var(--muted)">${esc(l.target)}</span></li>`).join('')
+    : '<li style="color:var(--muted)">暂无记录。回到待办处理一条事项后，这里会出现留痕。</li>';
+  return `
+  <h1 class="pt">跟进记录</h1>
+  <p class="pd">每一次操作都留痕。这是「谁在什么时候做了什么」的唯一凭据。</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>操作时间线</h3>
+      <ul class="tl">${list}</ul>
+    </div>
+    <div class="card">
+      <h3>为什么必须留痕</h3>
+      <p style="font-size:13px;color:#374151;margin-bottom:10px">
+        没有留痕，三个月后没人能回答「这个结论当时是谁定的」。
+      </p>
+      <p style="font-size:13px;color:#374151;margin-bottom:10px">
+        有留痕，复核时只需要看一遍时间线，不需要重新问一遍所有人。
+      </p>
+      <p style="font-size:12px;color:var(--muted);padding-top:10px;border-top:1px solid var(--line)">
+        本条为设计说明，不是技术实现。真实系统的留痕应落库并带操作者身份。
+      </p>
+    </div>
+  </div>`;
+};
+
+/* ---- 主管：经营看板 ---- */
+PAGES['supervisor/dashboard'] = () => {
+  const all = DATA.tasks.length;
+  const done = DATA.tasks.filter(t => t.status === 'done').length;
+  const wait = DATA.tasks.filter(t => t.status === 'wait').length;
+  return `
+  <h1 class="pt">经营看板</h1>
+  <p class="pd">团队整体运行情况。数据为演示用固定值。</p>
+
+  <div class="grid g4" style="margin-bottom:16px">
+    <div class="card kpi"><div class="num">${all}</div><div class="tag">事项总数</div><span class="delta flat">今日</span></div>
+    <div class="card kpi"><div class="num">${done}</div><div class="tag">已完成</div><span class="delta up">完成率 ${Math.round(done/all*100)}%</span></div>
+    <div class="card kpi"><div class="num">${wait}</div><div class="tag">待处理</div><span class="delta dn">需关注</span></div>
+    <div class="card kpi"><div class="num">96<small style="font-size:14px">%</small></div><div class="tag">质检通过率</div><span class="delta up">+1%</span></div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3>角色负载</h3>
+      ${['operator','supervisor','reviewer'].map(r => {
+        const n = DATA.tasks.filter(t => t.owner === r).length;
+        return `<div style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px">
+            <span>${ROLE[r].name}</span><span style="color:var(--muted)">${n} 项</span>
+          </div>
+          ${meter(n/all*100, r==='operator' ? 'var(--blue)' : r==='supervisor' ? 'var(--purple)' : 'var(--teal)')}
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="card">
+      <h3>近 5 日完成量 <small>演示值</small></h3>
+      <div style="display:flex;align-items:flex-end;gap:12px;height:130px;padding-top:6px">
+        ${[6,9,7,11,8].map((v,i) => `
+          <div style="flex:1;text-align:center">
+            <div style="height:${v*9}px;background:${i===4?'var(--blue)':'#dbeafe'};border-radius:4px 4px 0 0"></div>
+            <div style="font-size:11px;color:var(--muted);margin-top:6px">10-${18+i}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+};
+
+/* ---- 主管：审批中心 ---- */
+PAGES['supervisor/approval'] = () => {
+  const list = DATA.tasks.filter(t => t.owner === 'supervisor' && t.type === '审批');
+  const rows = list.map(t => {
+    const d = STATE.decided[t.id];
+    const st = d === 'approved' ? 'done' : d === 'rejected' ? 'stop' : t.status;
+    return `<tr>
+      <td class="mono">${t.id}</td>
+      <td>${esc(t.name)}</td>
+      <td>${t.priority === '高' ? '<b style="color:var(--red)">高</b>' : t.priority}</td>
+      <td class="mono">${t.due}</td>
+      <td>${pill(st)}</td>
+      <td class="act">${d
+        ? '<span style="font-size:12px;color:var(--muted)">已裁决</span>'
+        : `<button class="primary" data-action="approve" data-id="${t.id}">通过</button>
+           <button class="danger" data-action="reject" data-id="${t.id}">驳回</button>`}</td>
+    </tr>`;
+  }).join('');
+
+  return `
+  <h1 class="pt">审批中心</h1>
+  <p class="pd">审批动作会改变任务状态，并记录到跟进记录。刷新页面即复位。</p>
+  <div class="card">
+    <h3>待我审批</h3>
+    ${list.length ? `<table>
+      <thead><tr><th>编号</th><th>事项</th><th>优先级</th><th>截止</th><th>状态</th><th class="act">操作</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>` : '<div class="empty">暂无待审批事项</div>'}
+  </div>
+  <div class="note-strip" style="margin-top:16px;margin-bottom:0">
+    设计说明：审批类动作必须双人可见——通过的人、被审批的人都要能看到结果。
+    只写日志不给对方看，等于没有审批。
+  </div>`;
+};
+
+/* ---- 主管：异常预警 ---- */
+PAGES['supervisor/alert'] = () => `
+  <h1 class="pt">异常预警</h1>
+  <p class="pd">按规则触发的风险项。每条都必须能点进去看依据。</p>
+  <div class="grid g3">
+    <div class="card">
+      <h3>超时未处理 <small>2 项</small></h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">超过 SLA 阈值仍未闭环</p>
+      <button data-action="goto" data-go="supervisor/approval">去处理</button>
+    </div>
+    <div class="card">
+      <h3>质检通过率下滑 <small>-2%</small></h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">近 3 日连续低于阈值</p>
+      <button data-action="goto" data-go="reviewer/audit">看明细</button>
+    </div>
+    <div class="card">
+      <h3>重复触达 <small>1 例</small></h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">同一客户 24h 内被联系 2 次</p>
+      <button data-action="goto" data-go="operator/records">查档案</button>
+    </div>
+  </div>
+  <div class="note-strip" style="margin-top:16px;margin-bottom:0">
+    设计说明：预警的数字必须是可追溯的。只说「有风险」而不给依据，等于把判断成本转嫁给看的人。
+  </div>`;
+
+/* ---- 质检：质检台 ---- */
+PAGES['reviewer/home'] = () => `
+  <h1 class="pt">质检台</h1>
+  <p class="pd">按规则抽检会话，命中项需人工判定是否成立。</p>
+  <div class="grid g4" style="margin-bottom:16px">
+    <div class="card kpi"><div class="num">20</div><div class="tag">今日应抽检</div><span class="delta flat">进行中</span></div>
+    <div class="card kpi"><div class="num">7</div><div class="tag">规则命中</div><span class="delta dn">+2</span></div>
+    <div class="card kpi"><div class="num">2</div><div class="tag">判定成立</div><span class="delta flat">待复核</span></div>
+    <div class="card kpi"><div class="num">96<small style="font-size:14px">%</small></div><div class="tag">通过率</div><span class="delta up">+1%</span></div>
+  </div>
+  <div class="card">
+    <h3>待判定项</h3>
+    <table>
+      <thead><tr><th>编号</th><th>命中规则</th><th>关联记录</th><th>建议</th><th class="act">操作</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">A-01</td><td>超时未回复</td><td class="mono">R-2203</td><td><span class="pill p-wait">待判定</span></td>
+          <td class="act"><button data-action="judge-ok" data-id="A-01">成立</button>
+          <button data-action="judge-no" data-id="A-02">不成立</button></td></tr>
+        <tr><td class="mono">A-02</td><td>话术缺要素</td><td class="mono">R-2202</td><td><span class="pill p-wait">待判定</span></td>
+          <td class="act"><button data-action="judge-ok" data-id="A-02">成立</button>
+          <button data-action="judge-no" data-id="A-02">不成立</button></td></tr>
+      </tbody>
+    </table>
+  </div>`;
+
+/* ---- 质检：抽检结果 ---- */
+PAGES['reviewer/audit'] = () => `
+  <h1 class="pt">抽检结果</h1>
+  <p class="pd">近 7 日抽检汇总。演示值。</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>按规则分布</h3>
+      ${[['超时未回复', 4, 'var(--amber)'], ['话术缺要素', 2, 'var(--blue)'], ['重复触达', 1, 'var(--red)']]
+        .map(([n, v, c]) => `<div style="margin-bottom:13px">
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px">
+            <span>${n}</span><span style="color:var(--muted)">${v} 例</span></div>
+          ${meter(v/7*100, c)}</div>`).join('')}
+    </div>
+    <div class="card">
+      <h3>结论</h3>
+      <p style="font-size:13px;color:#374151;margin-bottom:10px">
+        7 例命中，其中 2 例判定成立，集中在「超时未回复」。
+      </p>
+      <p style="font-size:13px;color:#374151;margin-bottom:10px">
+        建议把超时阈值从 <b>4 小时</b>下调到 <b>2 小时</b>，并观察一周后再评估。
+      </p>
+      <p style="font-size:12px;color:var(--muted);padding-top:10px;border-top:1px solid var(--line)">
+        上述为演示结论，非真实分析结果。
+      </p>
+    </div>
+  </div>`;
+
+/* ---- 流程总览 ---- */
+PAGES['flow'] = () => {
+  const steps = [
+    { t:'客户建档',       r:'运营专员', d:'录入基础信息，打标签' },
+    { t:'AI 建议生成',    r:'系统',     d:'按规则给出处理优先级建议' },
+    { t:'人工确认',       r:'运营专员', d:'采纳 / 调整 / 驳回，必须留痕' },
+    { t:'执行与记录',     r:'运营专员', d:'完成动作，写跟进记录' },
+    { t:'抽检',           r:'质检专员', d:'规则命中项人工判定' },
+    { t:'异常升级',       r:'业务主管', d:'超时或争议项升级审批' }
+  ];
+  return `
+  <h1 class="pt">流程总览</h1>
+  <p class="pd">跨角色链路。点「走下一步」可以看到状态推进——状态存在浏览器内存，刷新即复位。</p>
+
+  <div class="card">
+    <h3>链路：从建档到闭环 <small>已推进 ${STATE.steps}/${steps.length} 步</small></h3>
+    <ul class="tl">
+      ${steps.map((s, i) => {
+        const cls = i < STATE.steps ? 'ok' : i === STATE.steps ? 'now' : '';
+        return `<li class="${cls}">
+          <b>${i+1}. ${s.t}</b>
+          <span class="t">${s.r} · ${s.d}</span>
+        </li>`;
+      }).join('')}
+    </ul>
+    <div style="margin-top:14px;display:flex;gap:9px">
+      <button class="primary" data-action="step">走下一步</button>
+      <button data-action="reset">重置</button>
+    </div>
+  </div>
+
+  <div class="note-strip" style="margin-top:16px;margin-bottom:0">
+    诚实标注：本页的状态推进是内存计数 + 页面重渲染，没有后端、没有落库、没有推送。
+    真实系统的这一段需要服务端状态机与权限校验。把「演示能点通」说成「流程已实现」是夸大。
+  </div>`;
+};
+
+/* ============================================================
+   4. 渲染与路由
+   ============================================================ */
+function navFor(role){
+  return ROLE[role].nav.concat(COMMON);
+}
+
+function render(){
+  const role = STATE.role;
+  const route = STATE.route;
+  const meta = navFor(role).find(n => n.k === route);
+
+  $('#nav').innerHTML = `<div class="lbl">导航</div>` + navFor(role).map(n =>
+    `<a href="#${n.k}" class="${n.k === route ? 'on' : ''}">${n.t}</a>`).join('');
+
+  $('#crumb').innerHTML = `<b>${ROLE[role].name}</b> / ${meta ? meta.t : ''}`;
+  $('#rolename').textContent = ROLE[role].name;
+  $('#avatartxt').textContent = ROLE[role].short;
+
+  $$('.role').forEach(el => el.classList.toggle('on', el.dataset.role === role));
+
+  const view = $('#view');
+  const fn = PAGES[route];
+  view.innerHTML = fn ? fn() : '<div class="card"><div class="empty">页面不存在</div></div>';
+}
+
+function go(route){
+  if (!PAGES[route]) { toast('该页面不存在'); return; }
+  STATE.route = route;
+  // 角色跟随页面归属
+  if (route.startsWith('operator')) STATE.role = 'operator';
+  else if (route.startsWith('supervisor')) STATE.role = 'supervisor';
+  else if (route.startsWith('reviewer')) STATE.role = 'reviewer';
+  if (location.hash !== '#' + route) location.hash = route;
+  render();
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener('hashchange', () => {
+  const r = location.hash.replace(/^#/, '') || 'operator/home';
+  if (PAGES[r]) { STATE.route = r;
+    if (r.startsWith('operator')) STATE.role = 'operator';
+    else if (r.startsWith('supervisor')) STATE.role = 'supervisor';
+    else if (r.startsWith('reviewer')) STATE.role = 'reviewer';
+  }
+  render();
+});
+
+/* ============================================================
+   5. 交互（事件委托，保证每个按钮都有反应）
+   ============================================================ */
+document.addEventListener('click', e => {
+  const roleEl = e.target.closest('[data-role]');
+  if (roleEl) {
+    STATE.role = roleEl.dataset.role;
+    go(ROLE[STATE.role].nav[0].k);
+    return;
+  }
+
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+
+  const a = el.dataset.action;
+  const id = el.dataset.id;
+
+  switch (a) {
+    case 'goto':
+      go(el.dataset.go);
+      break;
+
+    case 'noop':
+      toast('该事项已完成');
+      break;
+
+    case 'start-task': {
+      const t = DATA.tasks.find(x => x.id === id);
+      if (t) { t.status = 'run'; log('开始处理', `${t.id} ${t.name}`); }
+      toast('已开始处理，状态已更新');
+      render();
+      break;
+    }
+
+    case 'ai-accept': {
+      const t = DATA.tasks.find(x => x.id === id);
+      log('采纳 AI 建议', t ? `${t.id} ${t.name}` : id);
+      toast('已采纳建议，已记录留痕');
+      render();
+      break;
+    }
+    case 'ai-modify':
+      log('调整后采纳 AI 建议', id);
+      toast('已记录「调整后采纳」，请补充调整说明');
+      render();
+      break;
+    case 'ai-reject':
+      log('驳回 AI 建议', id);
+      toast('已驳回，建议不会被执行');
+      render();
+      break;
+
+    case 'approve': {
+      STATE.decided[id] = 'approved';
+      const t = DATA.tasks.find(x => x.id === id);
+      if (t) t.status = 'done';
+      STATE.kpi.done += 1;
+      log('审批通过', `${id} ${t ? t.name : ''}`);
+      toast('已通过');
+      render();
+      break;
+    }
+    case 'reject': {
+      STATE.decided[id] = 'rejected';
+      const t = DATA.tasks.find(x => x.id === id);
+      if (t) t.status = 'stop';
+      log('审批驳回', `${id} ${t ? t.name : ''}`);
+      toast('已驳回，需补充材料后重提');
+      render();
+      break;
+    }
+
+    case 'judge-ok':
+      log('质检疫定成立', id);
+      toast('已记为「成立」');
+      break;
+    case 'judge-no':
+      log('质检疫定不成立', id);
+      toast('已记为「不成立」');
+      break;
+
+    case 'view-record':
+      toast('演示版未实现详情页；此项已记入待办清单');
+      log('查看档案', id);
+      break;
+
+    case 'step':
+      if (STATE.steps < 6) { STATE.steps += 1; toast(`已推进到第 ${STATE.steps} 步`); }
+      else toast('链路已走完');
+      render();
+      break;
+
+    case 'reset':
+      STATE.steps = 0;
+      toast('已重置');
+      render();
+      break;
+
+    default:
+      toast('该操作在演示版中未实现');
+  }
+});
+
+/* ============================================================
+   6. 零依赖自检：?selftest=1
+      纪律：每个入口都要有去处，每个按钮都要有反应。
+      这里只做静态可判定的部分（路由可达性、按钮是否绑定 action）。
+   ============================================================ */
+function selftest(){
+  const box = $('#selftest');
+  box.classList.add('on');
+
+  const routes = Object.keys(PAGES);
+  const bad = [];
+
+  // 检查 1：每条导航项都能到达一个已注册页面
+  const navKeys = [];
+  Object.keys(ROLE).forEach(r => {
+    ROLE[r].nav.forEach(n => navKeys.push(n.k));
+  });
+  COMMON.forEach(n => navKeys.push(n.k));
+  const missing = navKeys.filter(k => !PAGES[k]);
+  if (missing.length) bad.push(`导航指向未注册页面：${missing.join(', ')}`);
+
+  // 检查 2：每条路由都能渲染出非空内容
+  const empties = [];
+  const savedRoute = STATE.route, savedRole = STATE.role;
+  routes.forEach(r => {
+    STATE.route = r;
+    if (r.startsWith('operator')) STATE.role = 'operator';
+    else if (r.startsWith('supervisor')) STATE.role = 'supervisor';
+    else if (r.startsWith('reviewer')) STATE.role = 'reviewer';
+    render();
+    const html = $('#view').innerHTML.trim();
+    if (!html || html.length < 80) empties.push(r);
+  });
+  if (empties.length) bad.push(`渲染结果为空：${empties.join(', ')}`);
+
+  // 检查 3：所有按钮都带 data-action 或 data-go
+  let totalBtn = 0, nakedBtn = 0;
+  routes.forEach(r => {
+    STATE.route = r;
+    if (r.startsWith('operator')) STATE.role = 'operator';
+    else if (r.startsWith('supervisor')) STATE.role = 'supervisor';
+    else if (r.startsWith('reviewer')) STATE.role = 'reviewer';
+    render();
+    $$('#view button').forEach(b => {
+      totalBtn++;
+      if (!b.dataset.action && !b.dataset.go) nakedBtn++;
+    });
+  });
+
+  if (nakedBtn) bad.push(`有 ${nakedBtn} 个按钮未绑定动作`);
+
+  // 恢复现场
+  STATE.route = savedRoute; STATE.role = savedRole; render();
+
+  box.innerHTML = `
+    <h3>自检结果 <small>?selftest=1</small></h3>
+    <div class="row"><span>已注册路由</span><span>${routes.length} 条</span></div>
+    <div class="row"><span>导航项全部可达</span><span class="${missing.length?'bad':'ok'}">${missing.length?'否':'是'}</span></div>
+    <div class="row"><span>每条路由渲染非空</span><span class="${empties.length?'bad':'ok'}">${empties.length?'否':'是'}</span></div>
+    <div class="row"><span>按钮动作绑定</span><span class="${nakedBtn?'bad':'ok'}">${totalBtn - nakedBtn}/${totalBtn}</span></div>
+    <div class="row"><span>结论</span><span class="${bad.length?'bad':'ok'}">${bad.length ? bad.join('；') : '全部通过'}</span></div>
+    <div class="note" style="font-size:11px;color:var(--muted);margin-top:10px;padding-top:8px;border-top:1px dashed #eef0f3">
+      说明：这是静态可判定部分的自检，覆盖「入口有去处、按钮有反应」。
+      它不证明业务逻辑正确，也不替代真人点击验收。
+    </div>`;
+}
+
+/* ============================================================
+   7. 启动
+   ============================================================ */
+(function boot(){
+  const hash = location.hash.replace(/^#/, '');
+  // 自检触发：?selftest=1（http 下）或 #selftest（file:// 下，因 Chrome 会丢弃本地 file 的 query）
+  const wantTest = new URLSearchParams(location.search).get('selftest') === '1' || hash === 'selftest';
+  if (!wantTest && hash && PAGES[hash]) STATE.route = hash;
+  render();
+  if (wantTest) selftest();
+})();
+</script>
+</body>
+</html>

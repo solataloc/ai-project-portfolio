@@ -1,0 +1,51 @@
+[
+  {
+    "url": "https://media.example.org/2026/10/acme-roadmap-analysis",
+    "title": "Acme 第四季度产品路线图解读",
+    "published": "2026-10-21",
+    "summary": "媒体视角：路线图里的稳定性投入高于新功能，是个信号。",
+    "tags": ["解读"]
+  },
+  {
+    "url": "https://media.example.org/2026/10/northwind-acme-partnership",
+    "title": "Acme 与 Northwind 达成技术合作",
+    "published": "2026-10-20",
+    "summary": "转载自官方公告，补充了行业背景。",
+    "tags": ["转载"]
+  },
+  {
+    "url": "https://media.example.org/2026/10/contoso-funding",
+    "title": "Contoso 完成 B 轮融资",
+    "published": "2026-10-19",
+    "summary": "融资额未披露，资金将用于海外市场。",
+    "tags": ["融资"]
+  },
+  {
+    "url": "https://media.example.org/2026/10/fabrikam-layoff",
+    "title": "Fabrikam 裁员约 8%",
+    "published": "2026-10-17",
+    "summary": "公司称与业务重组有关，涉及三个部门。",
+    "tags": ["人事"]
+  },
+  {
+    "url": "https://media.example.org/2026/09/standards-update",
+    "title": "数据互通标准迎来新一轮修订",
+    "published": "2026-09-28",
+    "summary": "草案已公开征求意见，正式版预计明年发布。",
+    "tags": ["标准"]
+  },
+  {
+    "url": "https://media.example.org/2026/10/acme-security-sa",
+    "title": "Acme 安全公告：越权读取问题已修复",
+    "published": "2026-10-22",
+    "summary": "媒体转述公告内容，并给出升级建议。",
+    "tags": ["安全", "转载"]
+  },
+  {
+    "url": "not-a-valid-url",
+    "title": "这条会被校验拦下（URL 非法）",
+    "published": "2026-10-21",
+    "summary": "用于演示校验环节，故意写坏。",
+    "tags": []
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "url": "https://example.com/acme/news/2026/q4-roadmap",
+    "title": "Acme 发布第四季度产品路线图",
+    "published": "2026-10-21",
+    "summary": "涵盖三条产品线的迭代计划，重点在稳定性与可观测性。",
+    "tags": ["路线图", "产品"]
+  },
+  {
+    "url": "https://example.com/acme/news/2026/q4-roadmap?utm_source=newsletter&utm_medium=email",
+    "title": "Acme 发布第四季度产品路线图",
+    "published": "2026-10-21",
+    "summary": "同一篇公告的推广链接版本，URL 带追踪参数。",
+    "tags": ["路线图"]
+  },
+  {
+    "url": "https://example.com/acme/news/2026/partner-northwind",
+    "title": "Acme 与 Northwind 达成技术合作",
+    "published": "2026-10-20",
+    "summary": "双方将在数据互通标准上合作，首批接口预计年底开放。",
+    "tags": ["合作"]
+  },
+  {
+    "url": "https://example.com/acme/news/2026/status-page",
+    "title": "Acme 状态页新增区域视图",
+    "published": "2026-10-18",
+    "summary": "按区域展示可用性，支持订阅单个区域的告警。",
+    "tags": ["运维"]
+  },
+  {
+    "url": "https://example.com/acme/news/2026/pricing-update",
+    "title": "Acme 调整企业版计费方式",
+    "published": "2026-10-02",
+    "summary": "由按席位改为按调用量阶梯计费，存量客户有过渡期。",
+    "tags": ["定价"]
+  },
+  {
+    "url": "https://example.com/acme/news/2026/security-advisory-07",
+    "title": "Acme 发布安全公告 SA-2026-07",
+    "published": "2026-10-22",
+    "summary": "修复一处越权读取问题，建议 7 日内升级到最新版本。",
+    "tags": ["安全"]
+  }
+]

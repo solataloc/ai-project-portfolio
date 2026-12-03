@@ -1,0 +1,23 @@
+[
+ {
+  "reason": "url",
+  "kept": "https://example.com/acme/news/2026/q4-roadmap",
+  "dropped": "https://example.com/acme/news/2026/q4-roadmap?utm_source=newsletter&utm_medium=email",
+  "dropped_title": "Acme 发布第四季度产品路线图",
+  "similarity": 1.0
+ },
+ {
+  "reason": "title",
+  "kept": "https://example.com/acme/news/2026/partner-northwind",
+  "dropped": "https://media.example.org/2026/10/northwind-acme-partnership",
+  "dropped_title": "Acme 与 Northwind 达成技术合作",
+  "similarity": 1.0
+ },
+ {
+  "reason": "title",
+  "kept": "https://example.com/acme/news/2026/q4-roadmap",
+  "dropped": "https://agg.example.net/item/9001",
+  "dropped_title": "【转载】Acme 发布第四季度产品路线图",
+  "similarity": 0.917
+ }
+]

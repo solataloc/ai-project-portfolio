@@ -1,0 +1,37 @@
+[
+  {
+    "url": "https://agg.example.net/item/9001",
+    "title": "【转载】Acme 发布第四季度产品路线图",
+    "published": "2026-10-21",
+    "summary": "聚合站转载，标题加了前缀。",
+    "tags": ["转载"]
+  },
+  {
+    "url": "https://agg.example.net/item/9002",
+    "title": "Acme 与 Northwind 技术合作：三点值得关注",
+    "published": "2026-10-20",
+    "summary": "评论向，结论与前两家不同。",
+    "tags": ["评论"]
+  },
+  {
+    "url": "https://agg.example.net/item/9003",
+    "title": "行业周报：本周七件事",
+    "published": "2026-10-20",
+    "summary": "汇编类内容，信息密度低。",
+    "tags": ["周报"]
+  },
+  {
+    "url": "",
+    "title": "这条缺少 URL，会被校验拦下",
+    "published": "2026-10-21",
+    "summary": "用于演示校验环节。",
+    "tags": []
+  },
+  {
+    "url": "https://agg.example.net/item/9004",
+    "title": "Contoso 融资消息引热议",
+    "published": "2026-10-19",
+    "summary": "聚合站版本，内容与媒体源重合度高。",
+    "tags": ["转载"]
+  }
+]

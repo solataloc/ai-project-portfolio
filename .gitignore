@@ -1,0 +1,81 @@
+# ============================================================
+# 安全兜底：本仓库设计为「只含通用方法论与虚构示例」。
+# 以下规则不是为了掩盖敏感文件，而是防止未来误提交。
+# ============================================================
+
+# --- 凭证与环境 ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*_rsa
+secrets.json
+credentials.json
+token.json
+config.local.*
+
+# --- 本机专属状态 ---
+.workbuddy/
+.myapp/
+*.local.json
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- 日志与临时产物 ---
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+*.bak
+*.bak_*
+*.old
+_archive/
+_trash*/
+*.out
+nul
+
+# --- 构建与依赖 ---
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+dist/
+build/
+.next/
+*.egg-info/
+
+# --- 数据文件：本项目不放任何真实数据集 ---
+*.db
+*.sqlite
+*.sqlite3
+*.csv
+*.xlsx
+*.xls
+!examples/**/*.json
+
+# --- 办公文档原件：一律不进仓库 ---
+*.docx
+*.doc
+*.pdf
+*.pptx
+
+# --- 大体积图片：仅允许 examples/ 下的示意素材 ---
+*.png
+*.jpg
+*.jpeg
+!examples/**/*.png
+
+# --- 编辑器 ---
+.vscode/
+.idea/
+*.swp
+
+# --- CI/本地覆盖 ---
+.github/workflows/*.local.yml

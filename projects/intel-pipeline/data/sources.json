@@ -1,0 +1,26 @@
+{
+  "note": "源清单。全部为虚构来源，指向本地快照，不发真实网络请求。",
+  "sources": [
+    {
+      "id": "acme-news",
+      "name": "Acme 官方公告",
+      "tier": "T0",
+      "kind": "file",
+      "path": "raw/acme_news.json"
+    },
+    {
+      "id": "industry-media",
+      "name": "行业媒体（虚构）",
+      "tier": "T1",
+      "kind": "file",
+      "path": "raw/industry_media.json"
+    },
+    {
+      "id": "aggregator",
+      "name": "聚合站（虚构）",
+      "tier": "T2",
+      "kind": "file",
+      "path": "raw/aggregator.json"
+    }
+  ]
+}

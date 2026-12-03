@@ -1,0 +1,18 @@
+[
+ {
+  "source_id": "industry-media",
+  "title": "这条会被校验拦下（URL 非法）",
+  "url": "not-a-valid-url",
+  "errors": [
+   "url 非法: 'not-a-valid-url'"
+  ]
+ },
+ {
+  "source_id": "aggregator",
+  "title": "这条缺少 URL，会被校验拦下",
+  "url": "",
+  "errors": [
+   "url 非法: ''"
+  ]
+ }
+]
